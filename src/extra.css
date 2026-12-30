@@ -1,0 +1,53 @@
+/* O que este site tem a mais que o Médicos no mapa. */
+:root { --parcial: #ffd27a; --completa: #7d8f86; }
+[data-tema='claro'] { --parcial: #b86a00; --completa: #8a9a92; }
+button:disabled { cursor: default; opacity: 0.55; }
+[hidden] { display: none !important; }
+.buscar { width: 100%; margin-top: 10px; min-height: 42px; }
+.buscar:disabled { opacity: 1; }
+.buscar .girando { border-color: rgb(0 0 0 / 0.2); border-top-color: currentColor; }
+.linha-filtro { display: grid; grid-template-columns: 74px 1fr; align-items: center; margin-top: 8px; color: var(--texto-2); }
+.caixa { display: flex; align-items: center; gap: 9px; min-height: 34px; margin-top: 4px; color: var(--texto-2); cursor: pointer; }
+.linha-filtro + .caixa { margin-top: 10px; }
+.caixa input { width: 17px; height: 17px; accent-color: var(--marca-2); }
+.caixa input:focus-visible { outline: 2px solid var(--marca-2); outline-offset: 2px; }
+.erro { display: flex; gap: 9px; margin-top: 10px; padding: 10px 11px; border-radius: 9px; background: var(--aviso-fundo); font-size: 13px; }
+.erro svg { color: var(--aviso); }
+.nota.fonte { margin-top: 24px; }
+.lista-guardada { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.lista-topo { display: flex; align-items: center; gap: 6px; padding: 12px; }
+.lista-topo .segmentos { flex: 1; }
+.medicos button.empresa { flex-direction: row; justify-content: flex-start; align-items: center; gap: 11px; }
+.empresa > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.empresa em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--painel-2); color: var(--marca-2); }
+.empresa:hover em { background: var(--linha); }
+.ponto { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--completa); }
+.ponto.alvo { background: var(--marca-2); }
+.ponto.parcial { background: var(--parcial); }
+.legenda.chaves { padding: 6px 16px; gap: 16px; font-size: 12.5px; color: var(--texto-2); }
+.legenda.chaves span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legenda.chaves.compacta { justify-content: flex-start; padding: 0; }
+.ficha-corpo { flex: 1; min-height: 0; padding-bottom: 24px; }
+.ficha-corpo section { margin: 22px 20px 0; }
+.ficha-corpo h3 { font-size: 15px; margin-bottom: 8px; }
+.contatos { display: grid; gap: 8px; margin: 0 20px; }
+.contatos .botao, .conferir .botao { min-width: 0; overflow-wrap: anywhere; }
+.conferir { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 12px; background: var(--painel-2); }
+.conferir + .conferir { margin-top: 8px; }
+.conferir-topo { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; }
+.conferir-topo svg { color: var(--texto-3); }
+.conferir-topo span { margin-left: auto; font-size: 12.5px; color: var(--texto-2); }
+.conferir-topo .livre { color: var(--marca-2); }
+.conferir .botao, .conferir .segmentos { background: var(--painel); }
+.conferir .botao { padding: 0 8px; font-size: 13px; }
+.conferir .segmentos button[aria-checked='true'] { background: var(--marca-2); color: var(--sobre-marca); }
+textarea { width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--painel-2); color: var(--texto); font: inherit; resize: vertical; }
+textarea::placeholder { color: var(--texto-3); opacity: 1; }
+.aviso-flutuante { position: fixed; z-index: 6; top: 16px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; max-width: calc(100vw - 24px); }
+@media (min-width: 860px) and (max-width: 1199px) {
+  .rodape-mapa.com-direita .legenda { display: none; }
+}
+@media (max-width: 859px) {
+  .aviso-flutuante { top: 76px; width: max-content; }
+  textarea { font-size: 16px; }
+}
