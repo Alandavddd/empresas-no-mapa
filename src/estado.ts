@@ -4,9 +4,10 @@ import { buscarEmpresas, cidadeDe } from './rede'
 import { noRS } from './geo'
 
 export type Tema = 'claro' | 'escuro'
+export type Modo = 'empresas' | 'vagas'
 type Busca = { lat: number; lon: number; raio: number; cidade: string; cortada: boolean }
 type Estado = {
-  tema: Tema; relevo: boolean
+  tema: Tema; relevo: boolean; modo: Modo
   centro: { lat: number; lon: number }; raio: number
   fase: 'inicio' | 'buscando' | 'pronto' | 'erro'
   empresas: Empresa[]; busca: Busca | null
@@ -18,6 +19,7 @@ type Estado = {
   marcar: (e: Empresa, p: Partial<Omit<Marca, 'empresa'>>) => void
   voar: (lon: number, lat: number, zoom?: number) => void
   trocarTema: () => void
+  trocarModo: (m: Modo) => void
   buscar: () => Promise<void>
 }
 
@@ -30,6 +32,7 @@ let controle: AbortController | null = null
 export const useEstado = create<Estado>((set, get) => ({
   tema: document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro',
   relevo: false,
+  modo: lerGuardado<Modo>('modo', 'empresas') === 'vagas' ? 'vagas' : 'empresas',
   centro: lerGuardado('centro', { lat: -30.0302, lon: -51.2287 }),
   raio: 1000, fase: 'inicio', empresas: [], busca: null,
   filtros: FILTROS, marcas: lerGuardado<Marcas>('marcas', {}), aberta: null, aviso: '', voo: null,
@@ -54,14 +57,14 @@ export const useEstado = create<Estado>((set, get) => ({
     try { localStorage.setItem('tema', tema) } catch { /* navegação privada */ }
     set({ tema })
   },
+  trocarModo: (modo) => { guardar('modo', modo); set({ modo, aviso: '', voo: null }) },
   buscar: async () => {
     controle?.abort()
     const meu = (controle = new AbortController())
     const { centro: { lat, lon }, raio } = get()
     set({ fase: 'buscando', aberta: null, aviso: '' })
     try {
-      const cidade = await cidadeDe(lat, lon, meu.signal)
-      const { lista, cortada } = await buscarEmpresas(lat, lon, raio, cidade, meu.signal)
+      const { lista, cidade, cortada } = await buscarEmpresas(lat, lon, raio, cidadeDe(lat, lon, meu.signal), meu.signal)
       if (controle !== meu) return
       set((e) => ({
         fase: 'pronto', empresas: lista, busca: { lat, lon, raio, cidade, cortada },

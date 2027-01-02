@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { animate, motion, useMotionValue, type PanInfo } from 'motion/react'
 
 type Parada = 'baixa' | 'meia' | 'cheia'
-const altura = (p: Parada) => (p === 'baixa' ? 172 : p === 'meia' ? Math.round(innerHeight * 0.5) : innerHeight - 116)
+const altura = (p: Parada) => (p === 'baixa' ? 172 : p === 'meia' ? Math.round(innerHeight * 0.5) : innerHeight - 128)
 const ORDEM: Parada[] = ['baixa', 'meia', 'cheia']
 
 /** Painel que sobe de baixo no celular. A alça arrasta ou, com um toque, alterna. */

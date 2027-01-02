@@ -1,23 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { ArrowLeft, AtSign, Box, CircleAlert, Download, ExternalLink, Globe, LocateFixed, Map as MapaIcone, Maximize, MessageCircle, Minus, Moon, Phone, Plus, Search, SearchX, Sun, X } from 'lucide-react'
+import { ArrowLeft, AtSign, Box, CircleAlert, Download, ExternalLink, Globe, LocateFixed, Map as MapaIcone, Maximize, MessageCircle, Minus, Moon, Phone, Plus, Search, Sun, X } from 'lucide-react'
 import { SITUACOES, celular, endereco, planilha, temInstagram, temSite, type Empresa, type Escolha, type Situacao } from './empresas'
-import { FILTROS, useEstado } from './estado'
+import { Segmentos, Vazio, num } from './comuns'
+import { FILTROS, useEstado, type Modo } from './estado'
 import { enquadrar, mapaAtual } from './Mapa'
 import { classe, useResultado } from './resultado'
-
-const num = (n: number) => n.toLocaleString('pt-BR')
-
-function Segmentos<T extends string | number | boolean | undefined>({ rotulo, valor, opcoes, mudar }: { rotulo: string; valor: T; opcoes: [T, string][]; mudar: (v: T) => void }) {
-  return (
-    <div className="segmentos largo" role="radiogroup" aria-label={rotulo}>
-      {opcoes.map(([v, nome]) => <button key={nome} role="radio" aria-checked={v === valor} onClick={() => mudar(v)}>{nome}</button>)}
-    </div>
-  )
-}
-const Vazio = ({ titulo, texto, children }: { titulo: string; texto: string; children?: ReactNode }) => (
-  <div className="vazio"><SearchX aria-hidden /><strong>{titulo}</strong><p>{texto}</p>{children}</div>
-)
 
 export function Filtro() {
   const { raio, definir, buscar, fase, filtros, filtrar, busca, empresas, centro } = useEstado()
@@ -39,7 +27,7 @@ export function Filtro() {
         <button className={`botao buscar ${mudou || fase === 'erro' ? 'principal' : ''}`} onClick={() => buscar()} disabled={fase === 'buscando'}>
           {fase === 'buscando' ? <><span className="girando" /> Buscando empresas…</> : <><Search /> {mudou ? 'Buscar empresas aqui' : 'Buscar de novo'}</>}
         </button>
-        {fase === 'erro' && <p className="erro" role="alert"><CircleAlert aria-hidden />O servidor gratuito não respondeu. Espere um minuto e tente de novo, ou use um raio menor.</p>}
+        {fase === 'erro' && <p className="erro" role="alert"><CircleAlert aria-hidden />Os servidores gratuitos do mapa estão ocupados agora. Não é problema do site: espere um minuto e tente de novo.</p>}
       </section>
       <section>
         <h2>Presença na internet</h2>
@@ -176,11 +164,16 @@ export function Controles({ vertical = false }: { vertical?: boolean }) {
     </div>
   )
 }
+export function TrocaModo() {
+  const { modo, trocarModo } = useEstado()
+  return <div className="modo painel"><Segmentos<Modo> rotulo="O que mostrar" valor={modo} mudar={trocarModo} opcoes={[['empresas', 'Empresas'], ['vagas', 'Vagas de emprego']]} /></div>
+}
 export function Legenda({ compacta = false }: { compacta?: boolean }) {
-  const relevo = useEstado((e) => e.relevo)
+  const { relevo, modo } = useEstado(), vagas = modo === 'vagas'
   return (
     <div className={`legenda chaves ${compacta ? 'compacta' : 'painel'}`}>
-      {relevo ? <span>Coluna mais alta: mais empresas</span> : <>
+      {relevo ? <span>Coluna mais alta: mais {vagas ? 'vagas' : 'empresas'}</span> : vagas ? <>
+        <span><i className="ponto alvo" />Endereço</span><span><i className="ponto parcial" />Aproximado</span><span><i className="ponto completa" />Só a cidade</span></> : <>
         <span><i className="ponto alvo" />Sem os dois</span><span><i className="ponto parcial" />Só um deles</span><span><i className="ponto completa" />Site e Instagram</span></>}
     </div>
   )

@@ -4,8 +4,8 @@ import type { Tema } from './estado'
 import { divisa, fora } from './geo'
 
 export const CORES = {
-  escuro: { alvo: '#4cd094', parcial: '#ffd27a', completa: '#7d8f86', no: '#f3faf6', contorno: '#0c1210', numero: '#0c1210', chao: '#121a17', agua: '#0a1c22', mato: '#13201a', predio: '#1f2b26', via: '#25312c', viaMaior: '#33423b', capa: '#0f1613', cidade: '#e9f2ed', bairro: '#93a59b', rua: '#7d8f86', halo: '#0c1210', veu: '#0a100e', baixa: '#1f5a40' },
-  claro: { alvo: '#176e4a', parcial: '#b86a00', completa: '#8a9a92', no: '#12201a', contorno: '#ffffff', numero: '#ffffff', chao: '#eef2ef', agua: '#bcd9e0', mato: '#dcebe0', predio: '#d3dcd7', via: '#ffffff', viaMaior: '#ffffff', capa: '#d5dcd8', cidade: '#12201a', bairro: '#5d6f66', rua: '#6b7c73', halo: '#ffffff', veu: '#dfe6e2', baixa: '#a5d6bd' },
+  escuro: { alvo: '#6aa8ff', parcial: '#ffc86b', completa: '#8592a6', no: '#f2f6fc', contorno: '#0a0f18', numero: '#0a0f18', chao: '#111824', agua: '#091a2e', mato: '#121d26', predio: '#1e2837', via: '#242f40', viaMaior: '#334157', capa: '#0e1420', cidade: '#e8eef8', bairro: '#94a2b8', rua: '#7f8ca1', halo: '#0a0f18', veu: '#080c14', baixa: '#23467a' },
+  claro: { alvo: '#1d5fc4', parcial: '#b86a00', completa: '#7c899c', no: '#101a2b', contorno: '#ffffff', numero: '#ffffff', chao: '#eef1f6', agua: '#b9d3ee', mato: '#dde9e2', predio: '#d2d9e4', via: '#ffffff', viaMaior: '#ffffff', capa: '#d3d9e3', cidade: '#101a2b', bairro: '#5a687d', rua: '#69768a', halo: '#ffffff', veu: '#dde3ec', baixa: '#a9c6f0' },
 }
 export type Dados = { area: FeatureCollection; pontos: FeatureCollection; colunas: FeatureCollection; aberta: FeatureCollection }
 
@@ -54,16 +54,16 @@ export function montarEstilo(tema: Tema, relevo: boolean, d: Dados): StyleSpecif
       paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'v'], 0, c.baixa, 1, c.alvo], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.88 },
     },
     {
-      id: 'grupos', type: 'circle', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['has', 'point_count'],
-      paint: { 'circle-color': c.no, 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'point_count']], 1.4, 12, 8, 19, 40, 32], 'circle-stroke-width': 4, 'circle-stroke-color': c.alvo, 'circle-stroke-opacity': 0.38 },
+      id: 'grupos', type: 'circle', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['>', ['get', 'n'], 1],
+      paint: { 'circle-color': c.no, 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'n']], 1.4, 12, 8, 19, 40, 32, 80, 40], 'circle-stroke-width': 4, 'circle-stroke-color': ['match', ['coalesce', ['get', 'classe'], 'alvo'], 'parcial', c.parcial, 'completa', c.completa, c.alvo], 'circle-stroke-opacity': ['case', ['has', 'point_count'], 0.38, 0.75] },
     },
     {
-      id: 'grupos-numero', type: 'symbol', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['has', 'point_count'],
-      layout: { 'text-field': ['number-format', ['get', 'point_count'], { locale: 'pt-BR' }], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-allow-overlap': true },
+      id: 'grupos-numero', type: 'symbol', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['>', ['get', 'n'], 1],
+      layout: { 'text-field': ['number-format', ['get', 'n'], { locale: 'pt-BR' }], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-allow-overlap': true },
       paint: { 'text-color': c.numero },
     },
     {
-      id: 'empresas', type: 'circle', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['!', ['has', 'point_count']],
+      id: 'empresas', type: 'circle', source: 'pontos', minzoom: relevo ? 16 : 0, filter: ['==', ['get', 'n'], 1],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 17, 9], 'circle-color': ['match', ['get', 'classe'], 'alvo', c.alvo, 'parcial', c.parcial, c.completa], 'circle-stroke-width': 2, 'circle-stroke-color': c.contorno },
     },
     { id: 'aberta-halo', type: 'circle', source: 'aberta', paint: { 'circle-radius': 22, 'circle-color': c.no, 'circle-opacity': 0.25 } },
@@ -76,7 +76,7 @@ export function montarEstilo(tema: Tema, relevo: boolean, d: Dados): StyleSpecif
       ruas: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       fora: { type: 'geojson', data: fora }, divisa: { type: 'geojson', data: divisa, attribution: 'IBGE' },
       area: { type: 'geojson', data: d.area }, colunas: { type: 'geojson', data: d.colunas }, aberta: { type: 'geojson', data: d.aberta },
-      pontos: { type: 'geojson', data: d.pontos, cluster: true, clusterRadius: 44, clusterMaxZoom: 15 },
+      pontos: { type: 'geojson', data: d.pontos, cluster: true, clusterProperties: { n: ['+', ['get', 'n']] }, clusterRadius: 44, clusterMaxZoom: 15 },
     },
     layers: camadas,
   }

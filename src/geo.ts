@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon, Position } from 'geojson'
 import cru from './rs.json'
 import type { Empresa } from './empresas'
+import { chaveLugar, classeVaga, type Vaga } from './vagas'
 
 const malha = cru as unknown as FeatureCollection<Polygon | MultiPolygon>
 const aneis: Position[][] = malha.features.flatMap((f) =>
@@ -38,8 +39,8 @@ export function circulo(lon: number, lat: number, raio: number, lados = 72): Pos
   })
 }
 
-/** Junta as empresas em hexágonos; a altura da coluna é a quantidade. */
-export function colunas(lista: Empresa[], lat0: number, raio: number): FeatureCollection<Polygon> {
+/** Junta as empresas ou vagas em hexágonos; a altura da coluna é a quantidade. */
+export function colunas(lista: { lon: number; lat: number }[], lat0: number, raio: number): FeatureCollection<Polygon> {
   const r = raio / 14, c = Math.cos((lat0 * Math.PI) / 180), dx = r * Math.sqrt(3), dy = r * 1.5
   const celulas = new Map<string, { x: number; y: number; n: number }>()
   for (const e of lista) {
@@ -68,7 +69,21 @@ export function colunas(lista: Empresa[], lat0: number, raio: number): FeatureCo
 export const pontos = (lista: Empresa[], cor: (e: Empresa) => string): FeatureCollection<Point> => ({
   type: 'FeatureCollection',
   features: lista.map((e) => ({
-    type: 'Feature', properties: { id: e.id, nome: e.nome, tipo: e.tipo, classe: cor(e) },
+    type: 'Feature', properties: { id: e.id, n: 1, nome: e.nome, tipo: e.tipo, classe: cor(e) },
     geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
   })),
 })
+
+/** Vagas no mesmo ponto (a mesma loja, ou o centro da cidade quando só ela é conhecida) viram um marcador com a quantidade. */
+export function pontosVagas(lista: Vaga[]): FeatureCollection<Point> {
+  const lugares = new Map<string, Vaga[]>()
+  for (const v of lista) { const k = chaveLugar(v), l = lugares.get(k); if (l) l.push(v); else lugares.set(k, [v]) }
+  return {
+    type: 'FeatureCollection',
+    features: [...lugares].map(([lugar, vs]) => {
+      const v = vs[0]!, um = vs.length === 1
+      const onde = v.nivel === 'cidade' ? `${v.cidade}, local não informado` : v.nivel === 'bairro' ? `${v.bairro}, ${v.cidade}` : vs.every((x) => x.empresa === v.empresa) ? v.empresa : v.cidade
+      return { type: 'Feature', properties: { id: v.id, lugar, n: vs.length, nome: um ? v.titulo : '', tipo: um ? v.empresa : onde, classe: classeVaga(v.nivel) }, geometry: { type: 'Point', coordinates: [v.lon, v.lat] } }
+    }),
+  }
+}

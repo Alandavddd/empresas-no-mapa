@@ -1,6 +1,6 @@
 /* O que este site tem a mais que o Médicos no mapa. */
-:root { --parcial: #ffd27a; --completa: #7d8f86; }
-[data-tema='claro'] { --parcial: #b86a00; --completa: #8a9a92; }
+:root { --parcial: #ffc86b; --completa: #8592a6; }
+[data-tema='claro'] { --parcial: #b86a00; --completa: #7c899c; }
 button:disabled { cursor: default; opacity: 0.55; }
 [hidden] { display: none !important; }
 .buscar { width: 100%; margin-top: 10px; min-height: 42px; }
@@ -50,4 +50,34 @@ textarea::placeholder { color: var(--texto-3); opacity: 1; }
 @media (max-width: 859px) {
   .aviso-flutuante { top: 76px; width: max-content; }
   textarea { font-size: 16px; }
+}
+
+/* Vagas */
+.modo { flex: none; padding: 4px; }
+.modo .segmentos { background: none; padding: 0; }
+.modo .segmentos button { height: 34px; }
+.modo .segmentos button[aria-checked='true'] { background: var(--marca-2); color: var(--sobre-marca); box-shadow: none; }
+.busca-lista.vagas { padding-top: 8px; }
+.busca-lista [cmdk-item] em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--texto-2); }
+.fichas.ativas { margin-top: 12px; }
+.ficha.solta { padding: 0 11px; max-width: 100%; }
+.ficha.solta:hover { background: var(--linha); }
+.resumo section h2.outro { margin-top: 18px; }
+.caixa.primeira { margin-top: 12px; }
+.medicos button.vaga { align-items: flex-start; padding-top: 9px; }
+.vaga .ponto { margin-top: 6px; }
+.vaga small { line-height: 1.4; }
+.salva { color: var(--marca-2); fill: currentColor; margin-top: 2px; }
+.cheia { fill: currentColor; color: var(--marca-2); }
+.neste-ponto { display: flex; align-items: center; gap: 8px; margin: 0 12px 6px; padding: 2px 12px; border-radius: 10px; background: var(--painel-2); font-size: 13px; color: var(--texto-2); }
+.neste-ponto .ligacao { margin-left: auto; }
+.local { display: flex; gap: 11px; margin-bottom: 10px; }
+.local .ponto { margin-top: 6px; }
+.local .nota { margin-top: 4px; }
+.ficha-corpo section > .erro { margin: 0 0 10px; }
+.trecho { color: var(--texto-2); overflow-wrap: anywhere; }
+@media (max-width: 859px) {
+  .topo-celular { display: flex; flex-direction: column; gap: 8px; }
+  .busca-lista { max-height: calc(100dvh - 140px); }
+  .controles.vertical { top: 128px; }
 }
